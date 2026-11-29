@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,117 +13,273 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <div class="page">
-    <header class="masthead">
-      <div>
-        <span class="wordmark">SUBSOLUM<small>VOL.3</small></span>
-        <span class="tag">AT DOOR</span>
-      </div>
-      <div class="user">
-        <button class="userbtn" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">
-          <span><small>เข้าสู่ระบบแล้ว</small><b id="whoName">—</b></span>
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu">
+      <div class="side-head">
+        <span class="side-brand">SUBSOLUM<small>VOL.3</small></span>
+        <button class="icon-btn" id="sideClose" type="button" data-i18n-aria="nav.close">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
         </button>
-        <div class="usermenu" id="userMenu" hidden>
-          <a href="account.html" id="navAccount" hidden>หน้าบัญชี</a>
-          <button type="button" id="btnLogout">ออกจากระบบ</button>
-        </div>
       </div>
-    </header>
-
-    <main>
-      <h1 class="title">บันทึกการขาย</h1>
-      <p class="subtitle">จำหน่ายบัตรหน้างาน (At Door) · <span id="eventName">SUBSOLUM VOL.3</span></p>
-
-      <div class="rows">
-        <div class="row">
-          <span class="lbl" id="lblQty">จำนวนบัตร</span>
-          <div class="ctl">
-            <div class="stepper">
-              <button type="button" id="btnMinus" aria-label="ลดจำนวนบัตร">−</button>
-              <input id="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1"
-                     autocomplete="off" aria-labelledby="lblQty">
-              <button type="button" id="btnPlus" aria-label="เพิ่มจำนวนบัตร">+</button>
-            </div>
-          </div>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="side-foot">
+        <div class="lang-switch" role="group" data-i18n-aria="lang.label">
+          <button type="button" data-lang="en">English</button>
+          <button type="button" data-lang="th">ไทย</button>
         </div>
-
-        <div class="row">
-          <span class="lbl">ราคาต่อใบ</span>
-          <div class="ctl"><div class="pricepill" id="unitPrice">—</div></div>
+        <div class="side-user">
+          <b id="sideName">—</b>
+          <small id="sideRole"></small>
         </div>
+        <button class="side-item" id="btnLogout" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg>
+          <span data-i18n="nav.logout"></span>
+        </button>
+      </div>
+    </aside>
+    <div class="backdrop" id="backdrop"></div>
 
-        <div class="row total" aria-live="polite">
-          <span class="lbl">ยอดรวม</span>
-          <span class="total-value" id="total">—</span>
-        </div>
-
-        <hr class="rule">
-
-        <div class="row">
-          <span class="lbl" id="lblPay">วิธีชำระ</span>
-          <div class="ctl seg">
-            <div class="segmented" role="group" aria-labelledby="lblPay">
-              <button type="button" class="method" data-method="cash" aria-pressed="false">เงินสด</button>
-              <button type="button" class="method" data-method="transfer" aria-pressed="false">โอน / QR</button>
-            </div>
-          </div>
-        </div>
-
-        <section class="evidence-block" id="slipBox" hidden>
-          <h2>หลักฐานการชำระ</h2>
-          <p class="hint">ถ่ายจากหน้าจอมือถือของลูกค้า</p>
-
-          <input class="file-input" id="fileCamera" type="file" accept="image/*" capture="environment" tabindex="-1">
-          <input class="file-input" id="filePick" type="file" accept="image/*" tabindex="-1">
-
-          <label class="btn-camera" for="fileCamera">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
-            ถ่ายรูปสลิปลูกค้า
-          </label>
-
-          <div class="slip-preview" id="slipFilled" hidden>
-            <img class="slip-thumb" id="slipThumb" alt="รูปสลิปที่ถ่ายไว้">
-            <button type="button" class="btn-outline" id="btnView">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
-              ดูรูป
+    <div class="main">
+      <div class="page" id="page">
+        <header class="masthead">
+          <div class="mast-left">
+            <button class="icon-btn" id="sideOpen" type="button" data-i18n-aria="nav.open">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
             </button>
-            <label class="btn-outline" for="fileCamera">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg>
-              ถ่ายใหม่
-            </label>
+            <div>
+              <span class="wordmark">SUBSOLUM<small>VOL.3</small></span>
+              <span class="tag">AT DOOR</span>
+            </div>
           </div>
+          <div class="userblock">
+            <span><small data-i18n="mast.signedIn"></small><b id="whoName">—</b></span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+          </div>
+        </header>
 
-          <label class="attach-link" for="filePick">เปิดกล้องไม่ได้? แนบรูปจากเครื่อง</label>
+        <section class="view" id="view-none" hidden>
+          <h1 class="title" data-i18n="none.title"></h1>
+          <p class="subtitle" data-i18n="none.body"></p>
         </section>
 
-        <hr class="rule">
+        <section class="view" id="view-sale" hidden>
+          <h1 class="title" data-i18n="sale.title"></h1>
+          <p class="subtitle"><span data-i18n="sale.subtitle"></span> · <span id="eventName">SUBSOLUM VOL.3</span></p>
 
-        <div class="row recorder">
-          <span class="lbl">ผู้บันทึก</span>
-          <span class="val"><span id="recorderName">—</span> · อัตโนมัติ</span>
-        </div>
+          <div class="rows">
+            <div class="row">
+              <span class="lbl" id="lblQty" data-i18n="sale.qty"></span>
+              <div class="ctl">
+                <div class="stepper">
+                  <button type="button" id="btnMinus" data-i18n-aria="sale.qtyMinus">−</button>
+                  <input id="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" autocomplete="off" aria-labelledby="lblQty">
+                  <button type="button" id="btnPlus" data-i18n-aria="sale.qtyPlus">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <span class="lbl" data-i18n="sale.unitPrice"></span>
+              <div class="ctl"><div class="pricepill" id="unitPrice">—</div></div>
+            </div>
+
+            <div class="row total" aria-live="polite">
+              <span class="lbl" data-i18n="sale.total"></span>
+              <span class="total-value" id="total">—</span>
+            </div>
+
+            <hr class="rule">
+
+            <div class="row">
+              <span class="lbl" id="lblPay" data-i18n="sale.method"></span>
+              <div class="ctl seg">
+                <div class="segmented" role="group" aria-labelledby="lblPay">
+                  <button type="button" class="method" data-method="transfer" aria-pressed="true" data-i18n="method.transfer"></button>
+                  <button type="button" class="method" data-method="cash" aria-pressed="false" data-i18n="method.cash"></button>
+                </div>
+              </div>
+            </div>
+
+            <section class="evidence-block" id="slipBox">
+              <h2 data-i18n="sale.evidence"></h2>
+              <p class="hint" data-i18n="sale.evidenceHint"></p>
+
+              <input class="file-input" id="fileCamera" type="file" accept="image/*" capture="environment" tabindex="-1">
+              <input class="file-input" id="filePick" type="file" accept="image/*" tabindex="-1">
+
+              <div class="slip-sources">
+                <label class="btn-camera" for="fileCamera">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+                  <span data-i18n="sale.takePhoto"></span>
+                </label>
+                <label class="btn-camera alt" for="filePick">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+                  <span data-i18n="sale.fromAlbum"></span>
+                </label>
+              </div>
+
+              <div class="slip-preview" id="slipFilled" hidden>
+                <img class="slip-thumb" id="slipThumb" data-i18n-alt="sale.slipAlt">
+                <button type="button" class="btn-outline" id="btnView">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+                  <span data-i18n="sale.viewPhoto"></span>
+                </button>
+                <label class="btn-outline" for="fileCamera">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg>
+                  <span data-i18n="sale.retake"></span>
+                </label>
+              </div>
+            </section>
+
+            <hr class="rule">
+
+            <div class="row recorder">
+              <span class="lbl" data-i18n="sale.recorder"></span>
+              <span class="val"><span id="recorderName">—</span> · <span data-i18n="sale.auto"></span></span>
+            </div>
+          </div>
+
+          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+          <button type="button" class="btn-primary" id="btnSave" data-i18n="sale.save"></button>
+
+          <section class="recent">
+            <h2 data-i18n="sale.recent"></h2>
+            <ul id="recentList"></ul>
+            <p class="empty" id="recentEmpty" data-i18n="sale.recentEmpty"></p>
+          </section>
+        </section>
+
+        <section class="view" id="view-dashboard" hidden>
+          <div class="view-head">
+            <div>
+              <h1 class="title" data-i18n="dash.title"></h1>
+              <p class="subtitle" data-i18n="dash.subtitle"></p>
+            </div>
+            <div class="group">
+              <span class="hint" id="dashUpdated"></span>
+              <button class="btn-sm" id="dashRefresh" type="button" data-i18n="common.refresh"></button>
+            </div>
+          </div>
+          <p class="form-error" id="dashError" role="alert" hidden></p>
+          <div id="dashBody"></div>
+        </section>
+
+        <section class="view" id="view-records" hidden>
+          <h1 class="title" data-i18n="rec.title"></h1>
+          <p class="subtitle" data-i18n="rec.subtitle"></p>
+          <p class="form-error section" id="loadError" role="alert" hidden></p>
+
+          <section class="stats" data-i18n-aria="rec.statsLabel">
+            <div class="stat hero"><div class="label" data-i18n="rec.totalSales"></div><div class="value" id="stTotal">฿0</div><div class="sub" id="stCount"></div></div>
+            <div class="stat"><div class="label" data-i18n="rec.tickets"></div><div class="value" id="stTickets">0</div><div class="sub">&nbsp;</div></div>
+            <div class="stat"><div class="label" data-i18n="method.cash"></div><div class="value" id="stCash">฿0</div><div class="sub" id="stCashN"></div></div>
+            <div class="stat"><div class="label" data-i18n="method.transfer"></div><div class="value" id="stTransfer">฿0</div><div class="sub" id="stTransferN"></div></div>
+            <div class="stat"><div class="label" data-i18n="rec.voided"></div><div class="value" id="stVoid">0</div><div class="sub" data-i18n="rec.voidedNote"></div></div>
+          </section>
+
+          <section class="card section">
+            <div class="filters">
+              <div class="field"><label for="fFrom" data-i18n="rec.from"></label><input id="fFrom" type="datetime-local"></div>
+              <div class="field"><label for="fTo" data-i18n="rec.to"></label><input id="fTo" type="datetime-local"></div>
+              <div class="field"><label for="fStaff" data-i18n="rec.staff"></label><select id="fStaff"></select></div>
+              <div class="field"><label for="fMethod" data-i18n="rec.method"></label>
+                <select id="fMethod">
+                  <option value="" data-i18n="common.all"></option>
+                  <option value="cash" data-i18n="method.cash"></option>
+                  <option value="transfer" data-i18n="method.transfer"></option>
+                </select></div>
+              <div class="field"><label for="fStatus" data-i18n="rec.status"></label>
+                <select id="fStatus">
+                  <option value="" data-i18n="common.all"></option>
+                  <option value="active" data-i18n="status.active"></option>
+                  <option value="void" data-i18n="status.void"></option>
+                </select></div>
+              <div class="field"><label for="fSearch" data-i18n="rec.search"></label><input id="fSearch" type="search" placeholder="SUB3-0012" autocapitalize="characters"></div>
+            </div>
+          </section>
+
+          <div class="toolbar section">
+            <div class="group">
+              <button class="btn-sm" id="btnRefresh" type="button" data-i18n="common.refresh"></button>
+              <button class="btn-sm" id="btnClear" type="button" data-i18n="rec.clearFilters"></button>
+              <span class="hint" id="updatedAt"></span>
+            </div>
+            <div class="group">
+              <a class="btn-sm" id="lnkFolder" target="_blank" rel="noopener" hidden data-i18n="rec.driveFolder"></a>
+              <button class="btn-sm solid" id="btnCsv" type="button" hidden>Export CSV</button>
+              <button class="btn-sm solid" id="btnXlsx" type="button" hidden>Export Excel</button>
+            </div>
+          </div>
+
+          <div class="table-wrap section">
+            <table class="grid sales">
+              <thead>
+                <tr>
+                  <th data-i18n="col.id"></th><th data-i18n="col.time"></th><th class="r" data-i18n="col.qty"></th><th class="r" data-i18n="col.unitPrice"></th>
+                  <th class="r" data-i18n="col.total"></th><th data-i18n="col.method"></th><th data-i18n="col.staff"></th><th data-i18n="col.evidence"></th><th data-i18n="col.status"></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="view" id="view-inventory" hidden></section>
+        <section class="view" id="view-users" hidden></section>
+        <section class="view" id="view-permissions" hidden></section>
+        <section class="view" id="view-settings" hidden></section>
+        <section class="view" id="view-history" hidden></section>
       </div>
-
-      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-
-      <button type="button" class="btn-primary" id="btnSave">บันทึกและเริ่มรายการใหม่</button>
-
-      <section class="recent">
-        <h2>รายการล่าสุดที่บันทึกจากเครื่องนี้</h2>
-        <ul id="recentList"></ul>
-        <p class="empty" id="recentEmpty">ยังไม่มีรายการ</p>
-      </section>
-    </main>
+    </div>
   </div>
 
   <div class="viewer" id="viewer" hidden>
-    <div class="viewer-bar"><button type="button" class="btn-sm" id="btnCloseViewer">ปิด</button></div>
-    <div class="viewer-body"><img id="viewerImg" alt="รูปสลิปขนาดใหญ่"></div>
+    <div class="viewer-bar"><button type="button" class="btn-sm" id="btnCloseViewer" data-i18n="common.close"></button></div>
+    <div class="viewer-body"><img id="viewerImg" data-i18n-alt="sale.slipAlt"></div>
   </div>
 
+  <div class="overlay dim" id="detailOverlay" hidden>
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="dId">
+      <div class="modal-head">
+        <h3 id="dId">—</h3>
+        <button class="btn-sm" id="btnCloseDetail" type="button" data-i18n="common.close"></button>
+      </div>
+      <div class="modal-grid">
+        <div>
+          <dl class="detail" id="dList"></dl>
+          <div class="modal-actions">
+            <button class="btn-sm solid" id="btnDownload" type="button" hidden data-i18n="rec.download"></button>
+            <a class="btn-sm" id="lnkDrive" target="_blank" rel="noopener" hidden data-i18n="rec.openDrive"></a>
+            <button class="btn-sm danger" id="btnVoid" type="button" hidden data-i18n="rec.void"></button>
+            <button class="btn-sm danger" id="btnDeleteSale" type="button" hidden data-i18n="rec.delete"></button>
+          </div>
+          <div id="voidForm" hidden>
+            <div class="field" style="margin-top:14px"><label for="voidReason" data-i18n="rec.voidReason"></label><textarea id="voidReason"></textarea></div>
+            <p class="form-error" id="voidError" role="alert"></p>
+            <div class="modal-actions" style="margin-top:0">
+              <button class="btn-sm danger" id="btnVoidConfirm" type="button" data-i18n="rec.voidConfirm"></button>
+              <button class="btn-sm" id="btnVoidCancel" type="button" data-i18n="rec.voidCancel"></button>
+            </div>
+          </div>
+          <p class="form-error" id="detailError" role="alert"></p>
+          <p class="small-note" data-i18n="rec.evidenceNote"></p>
+        </div>
+        <div class="evidence" id="dEvidence"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-tip" id="chartTip" hidden></div>
+
   <script src="assets/config.js"></script>
+  <script src="assets/i18n.js"></script>
   <script src="assets/common.js"></script>
-  <script src="assets/staff.js"></script>
+  <script src="assets/sale.js"></script>
+  <script src="assets/dashboard.js"></script>
+  <script src="assets/records.js"></script>
+  <script src="assets/inventory.js"></script>
+  <script src="assets/admin.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

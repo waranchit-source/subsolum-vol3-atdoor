@@ -1,20 +1,21 @@
-/* หน้าสตาฟ: บันทึกการขายบัตร */
 (function () {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  var t = App.t;
   var RECENT_KEY = 'subsolum3.recent';
-  var MAX_SIDE = 1600;       // ย่อรูปด้านยาวสุดไม่เกินเท่านี้ก่อนส่ง
+  var MAX_SIDE = 1600;
   var JPEG_QUALITY = 0.82;
+  var DEFAULT_METHOD = 'transfer';
 
   var state = {
     qty: 1,
     price: null,
     maxQty: 99,
-    method: null,        // 'cash' | 'transfer'
-    slip: null,          // data URL ของรูปสลิป
+    method: DEFAULT_METHOD,
+    slip: null,
     slipBusy: false,
-    clientId: App.uuid(),// รหัสกันบันทึกซ้ำ: คงเดิมจนกว่าจะบันทึกสำเร็จ
+    clientId: App.uuid(),
     saving: false
   };
 
@@ -29,10 +30,13 @@
     recentList: $('recentList'), recentEmpty: $('recentEmpty')
   };
 
-  /* ── แสดงผล ── */
+  function isValidQty(q) {
+    return typeof q === 'number' && isFinite(q) && Math.floor(q) === q && q >= 1 && q <= state.maxQty;
+  }
+
   function render() {
     var qtyOk = isValidQty(state.qty);
-    el.unitPrice.textContent = state.price == null ? 'กำลังโหลด…' : App.baht(state.price);
+    el.unitPrice.textContent = state.price == null ? t('sale.loadingPrice') : App.baht(state.price);
     el.total.textContent = state.price != null && qtyOk ? App.baht(state.qty * state.price) : '—';
     el.minus.disabled = state.saving || !qtyOk || state.qty <= 1;
     el.plus.disabled = state.saving || (qtyOk && state.qty >= state.maxQty);
@@ -47,11 +51,7 @@
     if (state.slip && el.slipThumb.src !== state.slip) el.slipThumb.src = state.slip;
 
     el.save.disabled = state.saving;
-    el.save.textContent = state.saving ? 'กำลังบันทึก…' : 'บันทึกและเริ่มรายการใหม่';
-  }
-
-  function isValidQty(q) {
-    return typeof q === 'number' && isFinite(q) && Math.floor(q) === q && q >= 1 && q <= state.maxQty;
+    el.save.textContent = t(state.saving ? 'sale.saving' : 'sale.save');
   }
 
   function notice(kind, title, detailHtml) {
@@ -61,7 +61,8 @@
     el.notice.hidden = false;
   }
 
-  /* ── จำนวนบัตร ── */
+  function line(text) { return '<div>' + App.esc(text) + '</div>'; }
+
   function setQty(q) {
     state.qty = Math.min(Math.max(1, q), state.maxQty);
     el.qty.value = String(state.qty);
@@ -80,7 +81,6 @@
   el.qty.addEventListener('blur', function () { if (!isValidQty(state.qty)) setQty(1); });
   el.qty.addEventListener('focus', function () { el.qty.select(); });
 
-  /* ── ช่องทางชำระ ── */
   el.methods.forEach(function (b) {
     b.addEventListener('click', function () {
       if (state.saving) return;
@@ -89,7 +89,6 @@
     });
   });
 
-  /* ── รูปสลิป ── */
   function loadImage(url) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
@@ -112,7 +111,8 @@
     var url = URL.createObjectURL(file);
     try {
       var img = await loadImage(url);
-      var w = img.naturalWidth, h = img.naturalHeight;
+      var w = img.naturalWidth;
+      var h = img.naturalHeight;
       if (!w || !h) throw new Error('empty');
       var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
       var canvas = document.createElement('canvas');
@@ -126,11 +126,10 @@
       if (out.indexOf('data:image/jpeg') !== 0) throw new Error('encode');
       return out;
     } catch (e) {
-      // เบราว์เซอร์ย่อรูปไม่ได้ → ส่งไฟล์เดิมถ้าเป็นรูปและไม่ใหญ่เกิน
       if (/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && file.size <= 5 * 1024 * 1024) {
         return readAsDataUrl(file);
       }
-      throw new Error('เปิดรูปนี้ไม่ได้ กรุณาถ่ายใหม่หรือเลือกรูปอื่น');
+      throw new Error(t('sale.imageOpenFail'));
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -138,10 +137,10 @@
 
   async function onFileChosen(input) {
     var file = input.files && input.files[0];
-    input.value = ''; // เลือกไฟล์เดิมซ้ำได้
+    input.value = '';
     if (!file || state.saving) return;
     if (file.type && file.type.indexOf('image/') !== 0) {
-      notice('err', 'ไฟล์นี้ไม่ใช่รูปภาพ', '<div>กรุณาถ่ายรูปหรือเลือกไฟล์รูปภาพ</div>');
+      notice('err', t('sale.notImage'), line(t('sale.notImageBody')));
       return;
     }
     state.slipBusy = true;
@@ -149,7 +148,7 @@
       state.slip = await toSlipDataUrl(file);
       if (el.notice.classList.contains('err')) notice(null);
     } catch (e) {
-      notice('err', 'แนบรูปไม่สำเร็จ', '<div>' + App.esc(e.message) + '</div>');
+      notice('err', t('sale.attachFailed'), line(e.message));
     } finally {
       state.slipBusy = false;
       render();
@@ -167,10 +166,11 @@
   $('btnView').addEventListener('click', openViewer);
   el.slipThumb.addEventListener('click', openViewer);
   $('btnCloseViewer').addEventListener('click', closeViewer);
-  el.viewer.addEventListener('click', function (ev) { if (ev.target === el.viewer || ev.target.classList.contains('viewer-body')) closeViewer(); });
+  el.viewer.addEventListener('click', function (ev) {
+    if (ev.target === el.viewer || ev.target.classList.contains('viewer-body')) closeViewer();
+  });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !el.viewer.hidden) closeViewer(); });
 
-  /* ── รายการล่าสุดของเครื่องนี้ ── */
   function loadRecent() {
     try { return JSON.parse(sessionStorage.getItem(RECENT_KEY) || '[]') || []; } catch (e) { return []; }
   }
@@ -178,38 +178,40 @@
     var list = loadRecent().filter(function (s) { return s.id !== sale.id; });
     list.unshift({ id: sale.id, ts: sale.ts, qty: sale.qty, total: sale.total, method: sale.method });
     list = list.slice(0, 5);
-    try { sessionStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) { /* ไม่เก็บก็ได้ */ }
+    try { sessionStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) { list = list; }
     renderRecent(list);
+  }
+  function saleLine(s) {
+    return t('sale.tickets', [s.qty]) + ' · ' + App.baht(s.total) + ' · ' + App.methodLabel(s.method);
   }
   function renderRecent(list) {
     list = list || loadRecent();
     el.recentEmpty.hidden = list.length > 0;
     el.recentList.innerHTML = list.map(function (s) {
-      return '<li><span><b>' + App.esc(s.id) + '</b> · ' + App.esc(App.fmtTime(s.ts)) + ' น.</span>' +
-        '<span class="num">' + s.qty + ' ใบ · ' + App.baht(s.total) + ' · ' + App.esc(App.METHOD_LABEL[s.method] || '') + '</span></li>';
+      return '<li><span><b>' + App.esc(s.id) + '</b> · ' + App.esc(App.fmtTime(s.ts)) + '</span>' +
+        '<span class="num">' + App.esc(saleLine(s)) + '</span></li>';
     }).join('');
   }
 
-  /* ── บันทึก ── */
   function validate() {
-    if (state.price == null) return 'ยังโหลดราคาบัตรไม่ได้ กรุณารอสักครู่หรือตรวจอินเทอร์เน็ต';
-    if (!isValidQty(state.qty)) return 'กรุณากรอกจำนวนบัตรอย่างน้อย 1 ใบ';
-    if (!state.method) return 'กรุณาเลือกช่องทางชำระเงิน';
+    if (state.price == null) return t('sale.errPrice');
+    if (!isValidQty(state.qty)) return t('sale.errQty');
+    if (!state.method) return t('sale.errMethod');
     if (state.method === 'transfer') {
-      if (state.slipBusy) return 'กำลังเตรียมรูปหลักฐาน กรุณารอสักครู่';
-      if (!state.slip) return 'รายการโอน / QR ต้องถ่ายรูปหรือแนบรูปหลักฐานก่อนบันทึก';
+      if (state.slipBusy) return t('sale.errSlipBusy');
+      if (!state.slip) return t('sale.errSlip');
     }
     return null;
   }
 
   async function save() {
-    if (state.saving) return; // กันกดซ้ำ
+    if (state.saving) return;
     var problem = validate();
-    if (problem) { notice('err', 'ยังบันทึกไม่ได้', '<div>' + App.esc(problem) + '</div>'); return; }
+    if (problem) { notice('err', t('sale.cannotSave'), line(problem)); return; }
 
     state.saving = true;
     render();
-    notice('busy', 'กำลังบันทึก…', '<div>กรุณาอย่าปิดหน้านี้</div>');
+    notice('busy', t('sale.savingTitle'), line(t('sale.savingBody')));
 
     try {
       var data = await App.call('createSale', {
@@ -221,33 +223,30 @@
       }, { timeout: 60000 });
 
       var s = data.sale;
-      if (data.config) applyConfig(data.config);
+      if (data.config) App.setSessionInfo({ config: data.config });
       pushRecent(s);
-      notice('ok', 'บันทึกสำเร็จ',
+      notice('ok', t('sale.saved'),
         '<div class="big-id">' + App.esc(s.id) + '</div>' +
-        '<div class="num">' + s.qty + ' ใบ · ' + App.baht(s.total) + ' · ' + App.esc(App.METHOD_LABEL[s.method] || '') +
-        ' · ' + App.esc(App.fmtTime(s.ts)) + ' น.</div>' +
-        (data.duplicate ? '<div>รายการนี้ถูกบันทึกไว้แล้วจากการส่งครั้งก่อน ระบบไม่ได้สร้างรายการซ้ำ</div>' : ''));
+        '<div class="num">' + App.esc(saleLine(s) + ' · ' + App.fmtTime(s.ts)) + '</div>' +
+        (data.duplicate ? line(t('sale.dupNote')) : ''));
 
-      // เตรียมฟอร์มสำหรับลูกค้าคนถัดไป (คงบัญชีสตาฟและราคาไว้)
       state.qty = 1;
       el.qty.value = '1';
-      state.method = null;
+      state.method = DEFAULT_METHOD;
       state.slip = null;
       el.slipThumb.removeAttribute('src');
       state.clientId = App.uuid();
     } catch (e) {
-      // ไม่สำเร็จ: คงข้อมูล รูป และรหัสกันซ้ำไว้ให้ลองใหม่
       if (e.code === 'PRICE_CHANGED' && e.data && e.data.price) {
         state.price = e.data.price;
-        notice('warn', 'ราคาบัตรมีการเปลี่ยนแปลง', '<div>' + App.esc(e.message) + '</div>');
+        notice('warn', t('sale.priceChanged'), line(e.message));
       } else if (e.code === 'AUTH') {
-        notice('err', 'ยังไม่ได้บันทึก', '<div>หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบแล้วกดบันทึกอีกครั้ง ข้อมูลและรูปยังอยู่ครบ</div>');
-        App.ensureLogin().then(showUser);
+        notice('err', t('sale.notSaved'), line(t('sale.sessionExpired')));
+        App.ensureLogin();
+      } else if (e.code === 'NETWORK' || e.code === 'BUSY' || e.code === 'SERVER') {
+        notice('err', t('sale.saveFailed'), line(e.message) + line(t('sale.keepNote')));
       } else {
-        notice('err', 'บันทึกไม่สำเร็จ',
-          '<div>' + App.esc(e.message || 'เกิดข้อผิดพลาด') + '</div>' +
-          '<div>ข้อมูลและรูปยังอยู่ครบ กดปุ่มบันทึกอีกครั้งได้เลย ระบบจะไม่สร้างรายการซ้ำ</div>');
+        notice('err', t('sale.saveFailed'), line(e.message));
       }
     } finally {
       state.saving = false;
@@ -260,50 +259,31 @@
     if (state.saving) { ev.preventDefault(); ev.returnValue = ''; }
   });
 
-  /* ── เริ่มต้น ── */
-  function applyConfig(config) {
-    if (!config) return;
+  function applyConfig() {
+    var s = App.getSession();
+    if (!s) return;
+    var config = s.config || {};
     if (config.price != null) state.price = config.price;
     if (config.maxQty) state.maxQty = config.maxQty;
     if (config.eventName) {
       $('eventName').textContent = String(config.eventName).replace(/\s*[—–-]\s*AT DOOR\s*$/i, '');
     }
-    App.updateConfig(config);
+    $('recorderName').textContent = s.user.name;
     render();
   }
 
-  function showUser() {
-    var s = App.getSession();
-    if (!s) return;
-    $('whoName').textContent = s.user.name;
-    $('recorderName').textContent = s.user.name;
-    $('navAccount').hidden = s.user.role === 'staff';
-  }
+  App.on('session', applyConfig);
 
-  async function refreshConfig() {
-    if (state.saving || !App.getSession()) return;
-    try {
-      var data = await App.call('config');
-      applyConfig(data.config);
-    } catch (e) {
-      if (e.code === 'AUTH') { await App.ensureLogin(); showUser(); return refreshConfig(); }
-      if (state.price == null) {
-        notice('warn', 'โหลดราคาบัตรไม่ได้', '<div>' + App.esc(e.message) + '</div>');
-      }
+  App.views.sale = {
+    show: function () {
+      applyConfig();
+      renderRecent();
+    },
+    relabel: function () {
+      render();
+      renderRecent();
     }
-  }
-
-  $('btnLogout').addEventListener('click', function () {
-    if (state.saving) return;
-    if (confirm('ออกจากระบบใช่ไหม?')) App.logout();
-  });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshConfig(); });
+  };
 
   render();
-  renderRecent();
-  App.ensureLogin().then(function (s) {
-    showUser();
-    applyConfig(s.config);
-    refreshConfig();
-  });
 })();
