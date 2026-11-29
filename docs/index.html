@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#faf8f4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SUBSOLUM VOL.3 — AT DOOR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div>
+        <span class="wordmark">SUBSOLUM<small>VOL.3</small></span>
+        <span class="tag">AT DOOR</span>
+      </div>
+      <div class="user">
+        <button class="userbtn" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">
+          <span><small>เข้าสู่ระบบแล้ว</small><b id="whoName">—</b></span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
+        </button>
+        <div class="usermenu" id="userMenu" hidden>
+          <a href="account.html" id="navAccount" hidden>หน้าบัญชี</a>
+          <button type="button" id="btnLogout">ออกจากระบบ</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="title">บันทึกการขาย</h1>
+      <p class="subtitle">จำหน่ายบัตรหน้างาน (At Door) · <span id="eventName">SUBSOLUM VOL.3</span></p>
+
+      <div class="rows">
+        <div class="row">
+          <span class="lbl" id="lblQty">จำนวนบัตร</span>
+          <div class="ctl">
+            <div class="stepper">
+              <button type="button" id="btnMinus" aria-label="ลดจำนวนบัตร">−</button>
+              <input id="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1"
+                     autocomplete="off" aria-labelledby="lblQty">
+              <button type="button" id="btnPlus" aria-label="เพิ่มจำนวนบัตร">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="lbl">ราคาต่อใบ</span>
+          <div class="ctl"><div class="pricepill" id="unitPrice">—</div></div>
+        </div>
+
+        <div class="row total" aria-live="polite">
+          <span class="lbl">ยอดรวม</span>
+          <span class="total-value" id="total">—</span>
+        </div>
+
+        <hr class="rule">
+
+        <div class="row">
+          <span class="lbl" id="lblPay">วิธีชำระ</span>
+          <div class="ctl seg">
+            <div class="segmented" role="group" aria-labelledby="lblPay">
+              <button type="button" class="method" data-method="cash" aria-pressed="false">เงินสด</button>
+              <button type="button" class="method" data-method="transfer" aria-pressed="false">โอน / QR</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="evidence-block" id="slipBox" hidden>
+          <h2>หลักฐานการชำระ</h2>
+          <p class="hint">ถ่ายจากหน้าจอมือถือของลูกค้า</p>
+
+          <input class="file-input" id="fileCamera" type="file" accept="image/*" capture="environment" tabindex="-1">
+          <input class="file-input" id="filePick" type="file" accept="image/*" tabindex="-1">
+
+          <label class="btn-camera" for="fileCamera">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+            ถ่ายรูปสลิปลูกค้า
+          </label>
+
+          <div class="slip-preview" id="slipFilled" hidden>
+            <img class="slip-thumb" id="slipThumb" alt="รูปสลิปที่ถ่ายไว้">
+            <button type="button" class="btn-outline" id="btnView">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+              ดูรูป
+            </button>
+            <label class="btn-outline" for="fileCamera">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg>
+              ถ่ายใหม่
+            </label>
+          </div>
+
+          <label class="attach-link" for="filePick">เปิดกล้องไม่ได้? แนบรูปจากเครื่อง</label>
+        </section>
+
+        <hr class="rule">
+
+        <div class="row recorder">
+          <span class="lbl">ผู้บันทึก</span>
+          <span class="val"><span id="recorderName">—</span> · อัตโนมัติ</span>
+        </div>
+      </div>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <button type="button" class="btn-primary" id="btnSave">บันทึกและเริ่มรายการใหม่</button>
+
+      <section class="recent">
+        <h2>รายการล่าสุดที่บันทึกจากเครื่องนี้</h2>
+        <ul id="recentList"></ul>
+        <p class="empty" id="recentEmpty">ยังไม่มีรายการ</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="viewer" id="viewer" hidden>
+    <div class="viewer-bar"><button type="button" class="btn-sm" id="btnCloseViewer">ปิด</button></div>
+    <div class="viewer-body"><img id="viewerImg" alt="รูปสลิปขนาดใหญ่"></div>
+  </div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/staff.js"></script>
+</body>
+</html>

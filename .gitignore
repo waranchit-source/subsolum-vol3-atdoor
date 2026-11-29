@@ -1,0 +1,6 @@
+# ขึ้น GitHub เฉพาะหน้าเว็บใน docs/ เท่านั้น
+# สคริปต์หลังบ้านมีรหัสไฟล์ Google Sheet / Drive จึงไม่เผยแพร่
+/apps-script/
+/dev/
+/.claude/
+/*.md
