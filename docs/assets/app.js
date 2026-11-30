@@ -71,7 +71,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) {
       v.hidden = v.id !== 'view-' + target;
     });
-    $('page').classList.toggle('wide', target !== 'sale' && target !== 'none');
+    $('page').classList.toggle('wide', target !== 'none');
     renderNav();
     if (target !== 'none' && location.hash !== '#' + target) {
       history.replaceState(null, '', '#' + target);

@@ -4,7 +4,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var t = App.t;
   var XLSX_URL = 'assets/vendor/xlsx.mini.min.js';
-  var LINK_COL = 8;
 
   var all = [];
   var view = [];
@@ -13,6 +12,8 @@
   var loading = false;
   var loadedOnce = false;
   var serverTime = null;
+  var selected = {};
+  var deleting = false;
 
   var f = {
     from: $('fFrom'), to: $('fTo'), staff: $('fStaff'),
@@ -71,20 +72,45 @@
     $('stVoid').textContent = String(s.voided);
   }
 
+  function canDelete() { return App.can('history.delete'); }
+
+  function selectedIds() {
+    return view.filter(function (s) { return selected[s.id]; }).map(function (s) { return s.id; });
+  }
+
+  function renderSelection() {
+    var ids = selectedIds();
+    var show = canDelete();
+    $('thPick').hidden = !show;
+    var btn = $('btnDeleteSelected');
+    btn.hidden = !show || ids.length === 0;
+    btn.disabled = deleting;
+    btn.textContent = t(deleting ? 'rec.deleting' : 'rec.deleteSelected', [ids.length]);
+    var pickAll = $('pickAll');
+    pickAll.checked = view.length > 0 && ids.length === view.length;
+    pickAll.indeterminate = ids.length > 0 && ids.length < view.length;
+    pickAll.disabled = deleting || view.length === 0;
+  }
+
   function renderRows() {
     var body = $('rows');
+    var pick = canDelete();
     if (!view.length) {
-      body.innerHTML = '<tr class="empty-row"><td colspan="9">' +
+      body.innerHTML = '<tr class="empty-row"><td colspan="' + (pick ? 11 : 10) + '">' +
         App.esc(t(all.length ? 'rec.noMatch' : 'rec.empty')) + '</td></tr>';
+      renderSelection();
       return;
     }
     body.innerHTML = view.map(function (s) {
       var isVoid = s.status === 'void';
       return '<tr data-id="' + App.esc(s.id) + '"' + (isVoid ? ' class="void"' : '') + '>' +
+        (pick ? '<td class="pick keep"><input type="checkbox" data-pick="' + App.esc(s.id) + '"' + (selected[s.id] ? ' checked' : '') +
+          (deleting ? ' disabled' : '') + ' aria-label="' + App.esc(t('rec.selectRow', [s.id])) + '"></td>' : '') +
         '<td class="keep"><b>' + App.esc(s.id) + '</b></td>' +
         '<td>' + App.esc(App.fmtDateTime(s.ts)) + '</td>' +
         '<td class="r">' + App.num(s.qty) + '</td>' +
-        '<td class="r">' + App.num(s.unitPrice) + '</td>' +
+        '<td class="r">' + (s.qty > 0 ? App.num(s.unitPrice) : '—') + '</td>' +
+        '<td class="items">' + App.esc(s.itemsText || '—') + '</td>' +
         '<td class="r">' + App.num(s.total) + '</td>' +
         '<td class="keep"><span class="chip ' + s.method + '">' + App.esc(App.methodLabel(s.method)) + '</span></td>' +
         '<td>' + App.esc(s.staff) + '</td>' +
@@ -92,6 +118,7 @@
         '<td class="keep">' + (isVoid ? '<span class="chip void">' + App.esc(t('status.void')) + '</span>' : App.esc(t('status.active'))) + '</td>' +
         '</tr>';
     }).join('');
+    renderSelection();
   }
 
   function fillStaffOptions() {
@@ -147,6 +174,9 @@
     try {
       var data = await App.call('listSales');
       all = data.sales || [];
+      var known = {};
+      all.forEach(function (x) { known[x.id] = true; });
+      Object.keys(selected).forEach(function (id) { if (!known[id]) delete selected[id]; });
       serverTime = data.serverTime;
       loadedOnce = true;
       showLoadError('');
@@ -174,6 +204,10 @@
       row(t('col.time'), App.fmtDateTime(s.ts)) +
       row(t('col.qty'), t('sale.tickets', [App.num(s.qty)])) +
       row(t('col.unitPrice'), App.baht(s.unitPrice)) +
+      (s.items && s.items.length
+        ? row(t('col.items'), s.items.map(function (it) { return it.name + ' ×' + App.num(it.qty) + ' = ' + App.baht(it.total); }).join('\n')) +
+          row(t('col.ticketTotal'), App.baht(s.ticketTotal)) + row(t('col.productTotal'), App.baht(s.productTotal))
+        : '') +
       row(t('col.total'), App.baht(s.total), 'big') +
       row(t('col.method'), App.methodLabel(s.method)) +
       row(t('col.staff'), s.staff) +
@@ -238,8 +272,49 @@
   }
 
   $('rows').addEventListener('click', function (ev) {
+    if (ev.target.closest('td.pick')) return;
     var tr = ev.target.closest('tr[data-id]');
     if (tr) openDetail(tr.dataset.id);
+  });
+
+  $('rows').addEventListener('change', function (ev) {
+    var box = ev.target.closest('input[data-pick]');
+    if (!box) return;
+    var id = box.getAttribute('data-pick');
+    if (box.checked) selected[id] = true;
+    else delete selected[id];
+    renderSelection();
+  });
+
+  $('pickAll').addEventListener('change', function () {
+    var on = $('pickAll').checked;
+    view.forEach(function (s) {
+      if (on) selected[s.id] = true;
+      else delete selected[s.id];
+    });
+    renderRows();
+  });
+
+  $('btnDeleteSelected').addEventListener('click', async function () {
+    var ids = selectedIds();
+    if (deleting || !ids.length || !canDelete()) return;
+    if (!confirm(t('rec.deleteSelectedConfirm', [ids.length]))) return;
+    deleting = true;
+    showLoadError('');
+    renderRows();
+    try {
+      var data = await App.call('deleteSales', { saleIds: ids }, { timeout: 300000 });
+      var gone = {};
+      (data.deleted || []).forEach(function (id) { gone[id] = true; delete images[id]; delete selected[id]; });
+      all = all.filter(function (s) { return !gone[s.id]; });
+    } catch (e) {
+      if (e.code === 'AUTH') App.ensureLogin();
+      else showLoadError(t('common.failed', [e.message]));
+    } finally {
+      deleting = false;
+      fillStaffOptions();
+      applyFilters();
+    }
   });
   $('btnCloseDetail').addEventListener('click', closeDetail);
   $('detailOverlay').addEventListener('click', function (ev) { if (ev.target === $('detailOverlay')) closeDetail(); });
@@ -302,6 +377,7 @@
       await App.call('deleteSale', { saleId: id }, { timeout: 60000 });
       all = all.filter(function (s) { return s.id !== id; });
       delete images[id];
+      delete selected[id];
       closeDetail();
       fillStaffOptions();
       applyFilters();
@@ -314,14 +390,14 @@
   });
 
   function headers() {
-    return [t('col.id'), t('col.time'), t('col.qty'), t('col.unitPrice'), t('col.total'), t('col.method'), t('col.staff'),
-      t('col.status'), t('col.link'), t('col.voidBy'), t('col.voidAt'), t('col.voidReason')];
+    return [t('col.id'), t('col.time'), t('col.qty'), t('col.unitPrice'), t('col.ticketTotal'), t('col.items'), t('col.productTotal'),
+      t('col.total'), t('col.method'), t('col.staff'), t('col.status'), t('col.link'), t('col.voidBy'), t('col.voidAt'), t('col.voidReason')];
   }
 
   function exportRows() {
     return view.slice().reverse().map(function (s) {
-      return [s.id, App.fmtDateTime(s.ts), s.qty, s.unitPrice, s.total, App.methodLabel(s.method), s.staff,
-        t('status.' + s.status), s.link || '', s.voidBy || '', App.fmtDateTime(s.voidAt), s.voidReason || ''];
+      return [s.id, App.fmtDateTime(s.ts), s.qty, s.unitPrice, s.ticketTotal, s.itemsText || '', s.productTotal,
+        s.total, App.methodLabel(s.method), s.staff, t('status.' + s.status), s.link || '', s.voidBy || '', App.fmtDateTime(s.voidAt), s.voidReason || ''];
     });
   }
 
@@ -390,13 +466,14 @@
     try {
       var XLSX = await loadXlsx();
       var rows = exportRows();
+      var LINK_COL = 11;
       var ws = XLSX.utils.aoa_to_sheet([headers()].concat(rows));
       rows.forEach(function (r, i) {
         if (!r[LINK_COL]) return;
         var cell = ws[XLSX.utils.encode_cell({ r: i + 1, c: LINK_COL })];
         if (cell) cell.l = { Target: r[LINK_COL], Tooltip: t('rec.linkTip', [r[0]]) };
       });
-      ws['!cols'] = [14, 20, 11, 14, 12, 14, 18, 9, 46, 16, 20, 30].map(function (w) { return { wch: w }; });
+      ws['!cols'] = [14, 20, 11, 14, 12, 34, 12, 12, 14, 18, 9, 46, 16, 20, 30].map(function (w) { return { wch: w }; });
       var ws2 = XLSX.utils.aoa_to_sheet(filterSummaryRows());
       ws2['!cols'] = [{ wch: 34 }, { wch: 24 }];
       var wb = XLSX.utils.book_new();
@@ -415,7 +492,7 @@
   }, 60000);
 
   App.on('session', function () {
-    if (App.currentView === 'records') applyPerms();
+    if (App.currentView === 'records') { applyPerms(); renderRows(); }
   });
 
   App.views.records = {

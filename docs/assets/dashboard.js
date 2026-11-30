@@ -36,9 +36,11 @@
 
   function kpiHtml() {
     var s = data.summary;
-    var avg = s.count ? Math.round((s.tickets / s.count) * 100) / 100 : 0;
+    var ticketSales = s.ticketSales == null ? s.count : s.ticketSales;
+    var avg = ticketSales ? Math.round((s.tickets / ticketSales) * 100) / 100 : 0;
     return '<section class="kpis">' +
       tile(t('dash.revenue'), App.baht(s.total), data.lastSaleAt ? t('dash.lastSale', [App.fmtTime(data.lastSaleAt)]) : '') +
+      tile(t('dash.productSales'), App.baht(s.productRevenue || 0), '') +
       tile(t('dash.salesCount'), App.num(s.count), '') +
       tile(t('dash.avgPerSale'), App.num(avg), '') +
       tile(t('dash.voided'), App.num(s.voided), '') +
@@ -115,7 +117,7 @@
       data.products.map(function (p) {
         var st = stockStatus(p);
         return '<tr><td><b>' + esc(p.name) + '</b> <span class="muted">' + esc(p.id) + '</span></td>' +
-          '<td class="r">' + App.num(p.perTicket) + (p.unit ? ' ' + esc(p.unit) : '') + '</td>' +
+          '<td class="r">' + App.num(p.perTicket) + '</td>' +
           '<td class="r">' + App.num(p.inbound) + '</td><td class="r">' + App.num(p.used) + '</td>' +
           '<td class="r"><b>' + App.num(p.onHand) + '</b></td>' +
           '<td class="r">' + (p.ticketsCovered == null ? '—' : esc(t('dash.coversValue', [App.num(p.ticketsCovered)]))) + '</td>' +

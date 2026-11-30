@@ -9,7 +9,7 @@
   <title>SUBSOLUM VOL.3 — AT DOOR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -66,82 +66,80 @@
           <h1 class="title" data-i18n="sale.title"></h1>
           <p class="subtitle"><span data-i18n="sale.subtitle"></span> · <span id="eventName">SUBSOLUM VOL.3</span></p>
 
-          <div class="rows">
-            <div class="row">
-              <span class="lbl" id="lblQty" data-i18n="sale.qty"></span>
-              <div class="ctl">
-                <div class="stepper">
-                  <button type="button" id="btnMinus" data-i18n-aria="sale.qtyMinus">−</button>
-                  <input id="qty" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" autocomplete="off" aria-labelledby="lblQty">
-                  <button type="button" id="btnPlus" data-i18n-aria="sale.qtyPlus">+</button>
+          <div class="pos">
+            <div class="pos-catalog">
+              <div class="tiles" id="tiles"></div>
+              <p class="small-note" id="catalogHint"></p>
+            </div>
+
+            <div class="pos-order card">
+              <div class="panel-head">
+                <h2 data-i18n="pos.order"></h2>
+                <button type="button" class="btn-sm small" id="btnClearOrder" data-i18n="pos.clear" hidden></button>
+              </div>
+              <ul class="order-lines" id="orderLines"></ul>
+              <p class="empty-note" id="orderEmpty" data-i18n="pos.orderEmpty"></p>
+
+              <div class="row total" aria-live="polite">
+                <span class="lbl" data-i18n="sale.total"></span>
+                <span class="total-value" id="total">฿0</span>
+              </div>
+
+              <hr class="rule">
+
+              <div class="row">
+                <span class="lbl" id="lblPay" data-i18n="sale.method"></span>
+                <div class="ctl seg">
+                  <div class="segmented" role="group" aria-labelledby="lblPay">
+                    <button type="button" class="method" data-method="transfer" aria-pressed="true" data-i18n="method.transfer"></button>
+                    <button type="button" class="method" data-method="cash" aria-pressed="false" data-i18n="method.cash"></button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="row">
-              <span class="lbl" data-i18n="sale.unitPrice"></span>
-              <div class="ctl"><div class="pricepill" id="unitPrice">—</div></div>
-            </div>
+              <section class="evidence-block" id="slipBox">
+                <h2 data-i18n="sale.evidence"></h2>
+                <p class="hint" data-i18n="sale.evidenceHint"></p>
 
-            <div class="row total" aria-live="polite">
-              <span class="lbl" data-i18n="sale.total"></span>
-              <span class="total-value" id="total">—</span>
-            </div>
+                <input class="file-input" id="fileCamera" type="file" accept="image/*" capture="environment" tabindex="-1">
+                <input class="file-input" id="filePick" type="file" accept="image/*" tabindex="-1">
 
-            <hr class="rule">
-
-            <div class="row">
-              <span class="lbl" id="lblPay" data-i18n="sale.method"></span>
-              <div class="ctl seg">
-                <div class="segmented" role="group" aria-labelledby="lblPay">
-                  <button type="button" class="method" data-method="transfer" aria-pressed="true" data-i18n="method.transfer"></button>
-                  <button type="button" class="method" data-method="cash" aria-pressed="false" data-i18n="method.cash"></button>
+                <div class="slip-sources">
+                  <label class="btn-camera" for="fileCamera">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+                    <span data-i18n="sale.takePhoto"></span>
+                  </label>
+                  <label class="btn-camera alt" for="filePick">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+                    <span data-i18n="sale.fromAlbum"></span>
+                  </label>
                 </div>
+
+                <div class="slip-preview" id="slipFilled" hidden>
+                  <img class="slip-thumb" id="slipThumb" data-i18n-alt="sale.slipAlt">
+                  <button type="button" class="btn-outline" id="btnView">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+                    <span data-i18n="sale.viewPhoto"></span>
+                  </button>
+                  <label class="btn-outline" for="fileCamera">
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg>
+                    <span data-i18n="sale.retake"></span>
+                  </label>
+                </div>
+              </section>
+
+              <hr class="rule">
+
+              <div class="row recorder">
+                <span class="lbl" data-i18n="sale.recorder"></span>
+                <span class="val"><span id="recorderName">—</span> · <span data-i18n="sale.auto"></span></span>
               </div>
-            </div>
 
-            <section class="evidence-block" id="slipBox">
-              <h2 data-i18n="sale.evidence"></h2>
-              <p class="hint" data-i18n="sale.evidenceHint"></p>
+              <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
-              <input class="file-input" id="fileCamera" type="file" accept="image/*" capture="environment" tabindex="-1">
-              <input class="file-input" id="filePick" type="file" accept="image/*" tabindex="-1">
-
-              <div class="slip-sources">
-                <label class="btn-camera" for="fileCamera">
-                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
-                  <span data-i18n="sale.takePhoto"></span>
-                </label>
-                <label class="btn-camera alt" for="filePick">
-                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
-                  <span data-i18n="sale.fromAlbum"></span>
-                </label>
-              </div>
-
-              <div class="slip-preview" id="slipFilled" hidden>
-                <img class="slip-thumb" id="slipThumb" data-i18n-alt="sale.slipAlt">
-                <button type="button" class="btn-outline" id="btnView">
-                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
-                  <span data-i18n="sale.viewPhoto"></span>
-                </button>
-                <label class="btn-outline" for="fileCamera">
-                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3L20 15.5"/><path d="M20 20v-4.5h-4.5"/></svg>
-                  <span data-i18n="sale.retake"></span>
-                </label>
-              </div>
-            </section>
-
-            <hr class="rule">
-
-            <div class="row recorder">
-              <span class="lbl" data-i18n="sale.recorder"></span>
-              <span class="val"><span id="recorderName">—</span> · <span data-i18n="sale.auto"></span></span>
+              <button type="button" class="btn-primary" id="btnSave" data-i18n="sale.save"></button>
             </div>
           </div>
-
-          <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-
-          <button type="button" class="btn-primary" id="btnSave" data-i18n="sale.save"></button>
 
           <section class="recent">
             <h2 data-i18n="sale.recent"></h2>
@@ -207,6 +205,7 @@
             </div>
             <div class="group">
               <a class="btn-sm" id="lnkFolder" target="_blank" rel="noopener" hidden data-i18n="rec.driveFolder"></a>
+              <button class="btn-sm danger" id="btnDeleteSelected" type="button" hidden></button>
               <button class="btn-sm solid" id="btnCsv" type="button" hidden>Export CSV</button>
               <button class="btn-sm solid" id="btnXlsx" type="button" hidden>Export Excel</button>
             </div>
@@ -216,8 +215,9 @@
             <table class="grid sales">
               <thead>
                 <tr>
+                  <th class="pick" id="thPick" hidden><input type="checkbox" id="pickAll" data-i18n-aria="rec.selectAll"></th>
                   <th data-i18n="col.id"></th><th data-i18n="col.time"></th><th class="r" data-i18n="col.qty"></th><th class="r" data-i18n="col.unitPrice"></th>
-                  <th class="r" data-i18n="col.total"></th><th data-i18n="col.method"></th><th data-i18n="col.staff"></th><th data-i18n="col.evidence"></th><th data-i18n="col.status"></th>
+                  <th data-i18n="col.items"></th><th class="r" data-i18n="col.total"></th><th data-i18n="col.method"></th><th data-i18n="col.staff"></th><th data-i18n="col.evidence"></th><th data-i18n="col.status"></th>
                 </tr>
               </thead>
               <tbody id="rows"></tbody>
